@@ -26,7 +26,7 @@ It finds your apps by itself when you install it. No cloud, no account, no data 
 
 You need Windows 10 or 11 and [Python 3.10 or newer](https://www.python.org/downloads/).
 
-1. Download the [latest release](../../releases/latest) as a zip and unpack it where it can stay, for example `C:\ControlHub`.
+1. Download the [latest release](../../releases/latest) (`ControlHub.zip`) and unpack it where it can stay, for example `C:\ControlHub`.
 2. Double-click `Install.cmd`.
 3. The page opens. Press the **Look on** button and choose your apps.
 
