@@ -1,0 +1,91 @@
+:root {
+  color-scheme: light dark;
+  --ground: #dfe5ea; --panel: #f9fbfc; --ink: #14212b; --soft: #51616d; --line: #d3dbe1; --well: #cbd5dc;
+  --blue: #1d3fbb; --on-blue: #fff; --good: #14794a; --warn: #9a5400; --bad: #b9291f; --rest: #8494a0;
+  --violet: #6b3fb0; --teal: #0d6d74; --slate: #536572;
+  --sign: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
+  --read: "Segoe UI Variable Text", "Segoe UI", -apple-system, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #17222b; --panel: #213039; --ink: #edf2f5; --soft: #a9b8c3; --line: #344550; --well: #3a4c58;
+    --blue: #9db4ff; --on-blue: #101a3a; --good: #5fd39a; --warn: #ffb454; --bad: #ff8a7e; --rest: #7d8f9c;
+    --violet: #c4a5ff; --teal: #6fd3da; --slate: #a5b5c0;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 var(--read); }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; } ul { list-style: none; }
+h1, h2, h3, .tabs button, .icon { font-family: var(--sign); font-weight: 600; }
+button, a.button, input {
+  font: 600 15px/1.2 var(--read); color: var(--ink); background: transparent; border: 1px solid var(--well); border-radius: 9px;
+  padding: 11px 15px; text-decoration: none; min-height: 44px;
+}
+button, a.button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+button:disabled { opacity: .5; cursor: default; }
+.strong, a.strong { background: var(--blue); border-color: var(--blue); color: var(--on-blue); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.about { color: var(--soft); font-size: 14px; } .failed { color: var(--bad); font-size: 14px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.tabs { position: fixed; z-index: 2; inset: 0 auto 0 0; width: 112px; padding: 26px 12px; display: flex; flex-direction: column; gap: 6px; }
+.tabs button { flex-direction: column; gap: 5px; border: 0; color: var(--soft); padding: 12px 4px; font-size: 15px; border-radius: 14px; }
+.tabs button[aria-current] { background: var(--panel); color: var(--ink); }
+.tabs svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+main { margin-left: 112px; padding: 34px clamp(16px, 3vw, 44px) 60px 20px; max-width: 1360px; }
+#top { padding-bottom: 24px; } #top .buttons { margin-top: 16px; }
+h1 { font-size: clamp(32px, 4.4vw, 50px); line-height: 1.06; text-wrap: balance; }
+#top p { color: var(--soft); margin-top: 8px; max-width: 72ch; font-size: 17px; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+.tools input { flex: 1 1 180px; min-width: 0; max-width: 320px; background: var(--panel); border-color: transparent; font-weight: 400; font-size: 16px; }
+.choice { display: flex; background: var(--well); border-radius: 11px; padding: 3px; }
+.choice button { border: 0; min-height: 38px; padding: 8px 14px; white-space: nowrap; }
+.choice button[aria-pressed="true"] { background: var(--panel); }
+.panel { background: var(--panel); border-radius: 16px; overflow: hidden; }
+.group { margin-top: 26px; } .group > h2 { font-size: 20px; margin: 0 4px 10px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; margin-top: 18px; }
+.two h3 { font-size: 17px; margin: 24px 4px 8px; }
+.computer { margin: 0 4px 12px; } .computer h2 { font-size: 26px; } .computer p, .lead { color: var(--soft); }
+.empty { padding: 20px 4px; color: var(--soft); }
+
+.apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); }
+.app { position: relative; background: var(--panel); display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px 18px; }
+.app:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; font-size: 18px; color: var(--panel); background: var(--slate); }
+.icon.blue { background: var(--blue); } .icon.violet { background: var(--violet); } .icon.teal { background: var(--teal); }
+.app.rest .icon { background: none; color: var(--rest); box-shadow: inset 0 0 0 2px var(--rest); }
+.name { border: 0; padding: 0; min-height: 0; font-size: 17px; text-align: left; justify-content: flex-start; }
+.name::after { content: ""; position: absolute; inset: 0; }
+.app:hover .name { text-decoration: underline; text-underline-offset: 3px; }
+.state { color: var(--soft); font-size: 14px; } .state b { font-weight: 600; } .at { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--well); }
+.good .state b { color: var(--good); } .warn .state b { color: var(--warn); } .bad .state b { color: var(--bad); } .busy .state b { color: var(--blue); }
+.fixed { color: var(--soft); font-size: 13px; }
+.uses { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.uses span:not(.bar) { display: grid; grid-template-columns: auto auto; column-gap: 6px; align-items: baseline; } .uses i { font-style: normal; color: var(--soft); }
+.bar { display: block; height: 5px; border-radius: 3px; background: linear-gradient(var(--fill, var(--blue)) 0 0) 0 / var(--share) 100% no-repeat var(--well); }
+.uses .bar { grid-column: 1 / -1; min-width: 92px; margin-bottom: 2px; }
+.memory { --fill: var(--violet); } .gpu { --fill: var(--teal); } .high { --fill: var(--warn); } .full { --fill: var(--bad); }
+
+.switch { position: relative; z-index: 1; width: 54px; min-height: 32px; height: 32px; padding: 0; border: 0; border-radius: 16px; background: var(--rest); flex: none; }
+.switch::before { content: ""; position: absolute; inset: -8px; }
+.switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: left .16s; }
+.switch[aria-checked="true"] { background: var(--good); } .switch[aria-checked="true"]::after { left: 25px; }
+.busy .switch::after { animation: breathe 1s ease-in-out infinite alternate; }
+@keyframes breathe { to { opacity: .35; } }
+
+@media (max-width: 1180px) { .apps { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .tabs { inset: auto 0 0 0; width: auto; flex-direction: row; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); }
+  .tabs button { flex: 1; padding: 6px 2px; font-size: 13px; gap: 2px; } .tabs button[aria-current] { color: var(--blue); }
+  main { margin: 0; padding: calc(30px + env(safe-area-inset-top)) 14px calc(110px + env(safe-area-inset-bottom)); }
+  .choice { flex: 1 1 100%; } .choice button { flex: 1; padding: 8px 4px; font-size: 14px; } .tools input, .tools > .strong { flex: 1 1 100%; max-width: none; }
+  .app { padding: 13px 14px; gap: 12px; }
+}
+/* The iPhone blurs the first lines under its clock when the hub is opened as an app. */
+@media (display-mode: standalone) and (max-width: 860px) { main { padding-top: calc(52px + env(safe-area-inset-top)); } }
+@media (prefers-reduced-motion: reduce) { .switch::after { transition: none; } .busy .switch::after { animation: none; opacity: .5; } }
+
+.part { margin: 26px 0 8px; }

@@ -1,0 +1,4 @@
+psutil==7.1.0
+pywin32==311
+pywebpush==2.5.0
+tzdata

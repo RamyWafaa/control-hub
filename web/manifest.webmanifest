@@ -1,0 +1,23 @@
+{
+ "name": "Control Hub",
+ "short_name": "Control Hub",
+ "description": "See and control the apps on both computers",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#dfe5ea",
+ "theme_color": "#17222b",
+ "icons": [
+  {
+   "src": "/icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

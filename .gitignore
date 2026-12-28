@@ -1,0 +1,11 @@
+.venv/
+data/
+config/*
+!config/README.md
+launchers/own/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+.idea/
+.vscode/
