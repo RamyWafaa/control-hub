@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pythoncom
 
-from agent import apps, discover, logs, machine, procs, startup, tasks, tidy, usage
+from agent import apps, desktop, discover, logs, machine, procs, startup, tasks, tidy, usage
 from agent.redact import redact
 
 _write = threading.Lock()
@@ -78,6 +78,9 @@ def handle(request):
         return tidy.look(request['apps'])
     if op == 'free_engine':
         return tidy.free_engine(request['app'])
+    if op == 'lock_screen':
+        tasks.run(desktop.TASK, 'lock:')
+        return {'message': 'Locked.'}
     if op == 'end_leftovers':
         return tidy.end_leftovers()
     raise apps.ActionProblem('Unknown request.')

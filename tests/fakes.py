@@ -27,6 +27,7 @@ class FakeLink:
         self.states, self.asked, self.fail, self.gate = {'one': 'running', 'two': 'off'}, [], None, None
         self.signed_in, self.needs_desktop, self.booted = True, False, time.time() - 5000
         self.memory_free, self.held, self.cpu = 50, 1, 0
+        self.signs_in_itself = False
 
     def ask(self, op, timeout=0, **details):
         self.asked.append((op, details))
@@ -34,7 +35,7 @@ class FakeLink:
             raise self.fail
         if op == 'snapshot':
             use = {'cpu': self.cpu, 'memory': self.held, 'gpu': 0, 'gpu_memory': 0}
-            return {'machine': {'booted': self.booted, 'time': time.time(), 'signed_in': self.signed_in,
+            return {'machine': {'booted': self.booted, 'time': time.time(), 'signed_in': self.signed_in, 'signs_in_itself': self.signs_in_itself,
                                 'memory_total': 100 * GB, 'memory_used': (100 - self.memory_free) * GB}, 'process_count': 1,
                     'processes': [{'name': 'x.exe'}],
                     'apps': {k: {'state': v, 'needs_desktop': self.needs_desktop, 'use': use} for k, v in self.states.items()}}

@@ -31,6 +31,15 @@ export async function call(path, body) {
   return reply.data;
 }
 
+/** Open a side sheet. The back button or back swipe of a phone closes it again. */
+export function openSheet(box) {
+  if (box.open) return;
+  box.showModal();
+  history.pushState({ sheet: box.id }, '');
+  box.onclose = () => { if (history.state?.sheet === box.id) history.back(); };
+}
+addEventListener('popstate', () => ['extra', 'sheet'].filter((id) => $(id).open).slice(0, 1).forEach((id) => { if (history.state?.sheet !== id) $(id).close(); }));
+
 export function toast(text) {
   $('toast').textContent = text;
   clearTimeout(toastTimer);
@@ -55,7 +64,7 @@ export function ask(title, text, yes) {
 export function size(bytes) {
   const gb = bytes / 1024 ** 3;
   if (gb >= 1000) return `${(gb / 1024).toFixed(1)} TB`;
-  if (gb >= 1) return `${gb.toFixed(gb >= 100 ? 0 : 1)} GB`;
+  if (gb >= 0.95) return `${gb.toFixed(gb >= 100 ? 0 : 1)} GB`;
   return `${Math.round(bytes / 1024 ** 2)} MB`;
 }
 

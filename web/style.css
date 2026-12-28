@@ -40,6 +40,7 @@ h1 { font-size: clamp(32px, 4.4vw, 50px); line-height: 1.06; text-wrap: balance;
 
 .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
 .tools input { flex: 1 1 180px; min-width: 0; max-width: 320px; background: var(--panel); border-color: transparent; font-weight: 400; font-size: 16px; }
+.tools select { background: var(--panel); border-color: transparent; }
 .choice { display: flex; background: var(--well); border-radius: 11px; padding: 3px; }
 .choice button { border: 0; min-height: 38px; padding: 8px 14px; white-space: nowrap; }
 .choice button[aria-pressed="true"] { background: var(--panel); }
@@ -59,9 +60,9 @@ h1 { font-size: clamp(32px, 4.4vw, 50px); line-height: 1.06; text-wrap: balance;
 .name { border: 0; padding: 0; min-height: 0; font-size: 17px; text-align: left; justify-content: flex-start; }
 .name::after { content: ""; position: absolute; inset: 0; }
 .app:hover .name { text-decoration: underline; text-underline-offset: 3px; }
-.state { color: var(--soft); font-size: 14px; } .state b { font-weight: 600; } .at { margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--well); }
+.state { color: var(--soft); font-size: 14px; } .state b { font-weight: 600; } .at { white-space: nowrap; margin-left: 10px; padding-left: 10px; border-left: 1px solid var(--well); }
 .good .state b { color: var(--good); } .warn .state b { color: var(--warn); } .bad .state b { color: var(--bad); } .busy .state b { color: var(--blue); }
-.fixed { color: var(--soft); font-size: 13px; }
+.fixed { color: var(--soft); font-size: 13px; max-width: 54px; text-align: center; line-height: 1.2; }
 .uses { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; font-size: 13px; font-variant-numeric: tabular-nums; }
 .uses span:not(.bar) { display: grid; grid-template-columns: auto auto; column-gap: 6px; align-items: baseline; } .uses i { font-style: normal; color: var(--soft); }
 .bar { display: block; height: 5px; border-radius: 3px; background: linear-gradient(var(--fill, var(--blue)) 0 0) 0 / var(--share) 100% no-repeat var(--well); }
@@ -75,14 +76,17 @@ h1 { font-size: clamp(32px, 4.4vw, 50px); line-height: 1.06; text-wrap: balance;
 .busy .switch::after { animation: breathe 1s ease-in-out infinite alternate; }
 @keyframes breathe { to { opacity: .35; } }
 
-@media (max-width: 1180px) { .apps { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .apps { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1180px) {
+  .uses .bar { display: none; } .uses .quiet:not(:only-child) { display: none; } .uses { margin-top: 2px; gap: 0 14px; }
+  .app { padding: 12px 14px; gap: 12px; grid-template-columns: 42px minmax(0, 1fr) auto; } .icon { width: 42px; height: 42px; }
+}
 @media (max-width: 860px) {
   .two { grid-template-columns: minmax(0, 1fr); }
   .tabs { inset: auto 0 0 0; width: auto; flex-direction: row; padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 1px solid var(--line); }
   .tabs button { flex: 1; padding: 6px 2px; font-size: 13px; gap: 2px; } .tabs button[aria-current] { color: var(--blue); }
   main { margin: 0; padding: calc(30px + env(safe-area-inset-top)) 14px calc(110px + env(safe-area-inset-bottom)); }
-  .choice { flex: 1 1 100%; } .choice button { flex: 1; padding: 8px 4px; font-size: 14px; } .tools input, .tools > .strong { flex: 1 1 100%; max-width: none; }
-  .app { padding: 13px 14px; gap: 12px; }
+  .choice { flex: 1 1 100%; } .choice button { flex: 1; padding: 8px 4px; font-size: 14px; } .tools input { flex: 1 1 140px; max-width: none; } .tools > .strong { flex: 1 1 100%; } .tools select { flex: 0 1 auto; }
 }
 /* The iPhone blurs the first lines under its clock when the hub is opened as an app. */
 @media (display-mode: standalone) and (max-width: 860px) { main { padding-top: calc(52px + env(safe-area-inset-top)); } }

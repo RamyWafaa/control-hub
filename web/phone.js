@@ -51,13 +51,13 @@ function drawDevice(id, device, kinds, after) {
   const change = (changes) => save(id, device, changes, after);
   const quiet = device.quiet;
   return el('div', { class: 'panel' },
-    el('div', { class: 'option' }, el('div', {}, el('b', {}, `${device.name}${id === mine() ? ', this device' : ''}`), el('p', { class: 'about' }, `Times are in ${device.zone.replace('_', ' ')}`)),
+    el('div', { class: 'option roomy' }, el('div', {}, el('b', {}, `${device.name}${id === mine() ? ', this device' : ''}`), el('p', { class: 'about' }, `Times are in ${device.zone.replace('_', ' ')}`)),
       el('div', { class: 'buttons' }, el('button', { onclick: async () => { try { const { sent } = await call('/api/device/try', { id }); toast(sent ? 'Sent' : 'It could not be sent. Turn messages on again on that device.'); } catch (error) { toast(error.message); } after(); } }, 'Try'),
         el('button', { onclick: () => remove(id, device, after) }, 'Stop'))),
     Object.entries(kinds).map(([kind, text]) => el('div', { class: 'option' }, el('span', {}, text),
       flip(device.kinds.includes(kind), `${text}: ${device.name}`, () => change({ kinds: device.kinds.includes(kind) ? device.kinds.filter((k) => k !== kind) : [...device.kinds, kind] })))),
     el('div', { class: 'option' }, el('div', {}, 'Daily summary', el('p', { class: 'about' }, 'One message about how everything is doing.')), hours(`Daily summary: ${device.name}`, device.summary, 'Never', (h) => change({ summary: h }))),
-    el('div', { class: 'option' }, el('div', {}, 'Quiet hours', el('p', { class: 'about' }, 'What happens then is sent as one message afterwards.')),
+    el('div', { class: 'option roomy' }, el('div', {}, 'Quiet hours', el('p', { class: 'about' }, 'What happens then is sent as one message afterwards.')),
       el('div', { class: 'buttons' }, flip(Boolean(quiet), `Quiet hours: ${device.name}`, () => change({ quiet: quiet ? null : [23, 8] })),
         quiet ? [hours(`Quiet from: ${device.name}`, quiet[0], '', (h) => change({ quiet: [h, quiet[1]] })), 'to', hours(`Quiet until: ${device.name}`, quiet[1], '', (h) => change({ quiet: [quiet[0], h] }))] : null)));
 }

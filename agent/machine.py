@@ -5,6 +5,7 @@ import platform
 import shutil
 import subprocess
 import time
+import winreg
 
 import psutil
 import win32api
@@ -18,6 +19,15 @@ _times = None
 
 def is_admin():
     return bool(ctypes.windll.shell32.IsUserAnAdmin())
+
+
+def signs_in_itself():
+    """Has the owner told Windows to sign in without asking after a restart?"""
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r'SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon') as key:
+            return str(winreg.QueryValueEx(key, 'AutoAdminLogon')[0]) == '1'
+    except OSError:
+        return False
 
 
 def cards():
@@ -53,7 +63,11 @@ def _processor():
 
 
 def _int(text):
-    return int(text) if text.isdigit() else None
+    """The driver may answer 30, 30.32 or [N/A]."""
+    try:
+        return round(float(text))
+    except (ValueError, OverflowError):
+        return None
 
 
 def disks():
@@ -73,6 +87,6 @@ def disks():
 
 def read():
     memory = psutil.virtual_memory()
-    return {'name': platform.node(), 'admin': is_admin(), 'booted': psutil.boot_time(), 'time': time.time(),
+    return {'name': platform.node(), 'admin': is_admin(), 'signs_in_itself': signs_in_itself(), 'booted': psutil.boot_time(), 'time': time.time(),
             'cpu': _processor(), 'memory_used': memory.total - memory.available,
             'memory_total': memory.total, 'disks': disks(), 'cards': _cards_now_and_then()}

@@ -63,7 +63,7 @@ def build(root=ROOT, computer=None):
     here, others, me = _machines(settings, saved('home.json'), computer or platform.node())
     apps = _apps(root, here, {here['id'], *(m['id'] for m in others)})
     mine = [a for a in apps if a['machine'] == here['id']]
-    own = Monitor(here, mine, Link(here['name'], settings['helper'], root), History(saved('history.jsonl')), Choices(data, mine), Trend(), settings,
+    own = Monitor(here, mine, Link(here['name'], settings['helper'], root), History(saved('history.jsonl')), Choices(data, mine), Trend(path=saved('trend.json')), settings,
                   Plans(saved('plans.json')), Days(saved('days.json')), Alerts(saved('alerts.json'), here['name']))
     make = lambda machine: Peer(machine, [a for a in apps if a['machine'] == machine['id']], settings)
     family = Family(saved('home.json'), me, settings['port'], make) if me else None

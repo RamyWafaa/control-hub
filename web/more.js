@@ -1,5 +1,5 @@
 /** Sets of apps, plans, logs, pause, and finding new apps. They open in their own side sheet. */
-import { $, ask, call, el, lasting, toast, when } from './kit.js';
+import { $, ask, call, el, openSheet, lasting, toast, when } from './kit.js';
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const ACTIONS = { start: 'Turn on', stop: 'Turn off', restart: 'Restart' };
@@ -7,7 +7,7 @@ const ACTIONS = { start: 'Turn on', stop: 'Turn off', restart: 'Restart' };
 export function openExtra(title, ...content) {
   $('extra').replaceChildren(el('header', { class: 'plain' }, el('h2', { id: 'extra-title' }, title), el('button', { class: 'close', onclick: () => $('extra').close() }, 'Close')),
     ...content.flat(Infinity).filter(Boolean));
-  if (!$('extra').open) $('extra').showModal();
+  openSheet($('extra'));
 }
 
 /** Do it, say so, and show what changed. */
@@ -101,7 +101,7 @@ export function drawDays(days, app) {
 export function drawPause(house, after) {
   const pause = (c, hours) => () => doIt('/api/pause', { machine: c.id, hours }, 'Saved', after);
   return el('section', { class: 'group' }, el('h2', {}, 'Pause the hub'), el('p', { class: 'about indent' }, 'While it is paused, the hub starts and stops nothing by itself and sends no messages about that computer. The buttons keep working. Use it when you repair or install something.'),
-    el('div', { class: 'panel' }, house.computers.map((c) => el('div', { class: 'option' }, el('div', {}, el('b', {}, c.name), el('p', { class: 'about' }, c.paused ? `Paused until ${when(c.paused)}` : 'Not paused')),
+    el('div', { class: 'panel' }, house.computers.map((c) => el('div', { class: 'option roomy' }, el('div', {}, el('b', {}, c.name), el('p', { class: 'about' }, c.paused ? `Paused until ${when(c.paused)}` : 'Not paused')),
       el('div', { class: 'buttons' }, c.paused ? el('button', { class: 'strong', disabled: !c.reachable, onclick: pause(c, 0) }, 'Continue')
         : [[1, '1 hour'], [8, '8 hours'], [72, '3 days']].map(([h, text]) => el('button', { disabled: !c.reachable, 'aria-label': `Pause the ${c.name} for ${text}`, onclick: pause(c, h) }, text)))))));
 }

@@ -1,8 +1,10 @@
 """Opens and closes windows for the hub.
 
 The hub starts before anybody signs in, so it has no desktop of its own. The Windows task
-ControlHubDesktop runs this file on the signed-in desktop instead: `open:<app>` or `close:<app>`.
+ControlHubDesktop runs this file on the signed-in desktop instead: `open:<app>` or `close:<app>`,
+or `lock:` for the screen.
 """
+import ctypes
 import json
 import os
 import subprocess
@@ -30,6 +32,11 @@ def close_app(app):
         subprocess.run(['taskkill', '/PID', str(p['pid'])], capture_output=True, creationflags=NO_WINDOW)
 
 
+def lock_screen():
+    if not ctypes.windll.user32.LockWorkStation():
+        raise OSError('Windows did not lock the screen.')
+
+
 def _apps():
     """The owner's list, and the apps that were added on the page."""
     for folder in ('config', 'data'):
@@ -41,6 +48,8 @@ def _apps():
 
 
 def main(request):
+    if request == 'lock:':
+        return lock_screen()
     action, _, app_id = request.partition(':')
     app = next((a for a in _apps() if a['id'] == app_id), None)
     if app and action == 'open' and (app.get('start') or {}).get('kind') == 'open':

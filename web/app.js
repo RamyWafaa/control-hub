@@ -12,6 +12,7 @@ let page = 'apps';
 let house = null;
 let drawn = '';
 let rounds = 0;
+let known = {}; // what each page showed last, so that changing pages does not wait
 
 const after = () => refresh(true);
 const open = (id) => openDetail(house, id, after);
@@ -32,12 +33,18 @@ function put(target, nodes) {
 async function draw(force = false) {
   const now = page;
   const [data, messages] = await Promise.all([NEEDS[now] ? call(NEEDS[now]) : null, now === 'settings' ? call('/api/messages') : null]);
-  if (now !== page || !house) return;
+  known = { ...known, [now]: [data, messages] };
+  if (now === page && house) paint(force);
+}
+
+function paint(force) {
+  const now = page;
+  const [data, messages] = known[now];
   const steady = house.computers.map((c) => ({ ...c, time: Math.floor(c.time / 60), at: 0, process_count: now === 'usage' ? c.process_count : 0, machine: ['usage', 'memory'].includes(now) ? c.machine : null }));
   const key = JSON.stringify([now, data, messages, now === 'settings' ? house.apps.map((a) => ({ ...a, status: null })) : house.apps, house.sets, steady]);
   if (!force && key === drawn) return;
   drawn = key;
-  const again = () => draw(true).catch((error) => toast(error.message));
+  const again = () => paint(true);
   const [title, text] = now === 'apps' ? headline(house) : now === 'memory' ? memoryTitle(house) : [TITLES[now], ''];
   put($('top'), [el('h1', {}, title), text ? el('p', {}, text) : null,
     now === 'apps' && house.computers.some(isShort) ? el('div', { class: 'buttons' }, el('button', { onclick: () => show('memory') }, 'See what can be freed')) : null]);
@@ -70,9 +77,16 @@ async function refresh(force = false) {
 
 function show(name) {
   page = name;
+  history.replaceState(null, '', `#${name}`);
   document.querySelectorAll('.tabs button').forEach((b) => { if (b.dataset.page === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   scrollTo(0, 0);
-  if (house) draw(true).catch((error) => toast(error.message));
+  if (!house) return;
+  if (known[name]) paint(true);
+  else {
+    $('top').replaceChildren(el('h1', {}, TITLES[name] ?? 'Memory'), el('p', {}, 'Looking.'));
+    $('page').replaceChildren();
+  }
+  draw(true).catch((error) => toast(error.message));
 }
 
 document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('click', () => show(b.dataset.page)));

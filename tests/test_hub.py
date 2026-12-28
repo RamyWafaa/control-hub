@@ -164,6 +164,31 @@ def test_apps_with_windows_wait_for_sign_in(hub, tmp_path):
     assert link.count('start') == 1
 
 
+def test_the_screen_is_locked_once_after_an_automatic_sign_in(hub, tmp_path):
+    monitor, link = hub
+    monitor.refresh()
+    link.signs_in_itself, link.signed_in, link.booted = True, False, time.time() - 20
+    again = make_monitor(tmp_path, link)
+    again.refresh()
+    assert link.count('lock_screen') == 0
+    link.signed_in = True
+    again.refresh()
+    again.refresh()
+    assert link.count('lock_screen') == 1
+    make_monitor(tmp_path, link).refresh()  # only the hub restarted
+    assert link.count('lock_screen') == 1
+
+
+@pytest.mark.parametrize('itself, ago', [(False, 20), (True, 5000)])
+def test_the_screen_is_not_locked_when_a_person_signs_in(hub, tmp_path, itself, ago):
+    monitor, link = hub
+    link.booted = time.time() - 90000
+    monitor.refresh()
+    link.signs_in_itself, link.booted = itself, time.time() - ago
+    make_monitor(tmp_path, link).refresh()
+    assert link.count('lock_screen') == 0
+
+
 def test_the_first_minute_belongs_to_windows(hub):
     monitor, link = hub
     monitor.choose('one', 'keep_on', True)
@@ -187,14 +212,16 @@ def test_choices_survive_and_a_broken_file_is_set_aside(tmp_path):
     assert not Choices(folder, APPS).of('one')['keep_on']
 
 
-def test_trend_has_one_point_a_minute():
+def test_trend_has_one_point_a_minute_and_survives_a_restart(tmp_path):
     now = [0]
-    trend = Trend(lambda: now[0])
+    trend = Trend(lambda: now[0], str(tmp_path / 'trend.json'))
     use = {'cpu': 1, 'memory': 2, 'gpu': 3, 'gpu_memory': 4}
     for now[0] in range(0, 60 * (POINTS + 5), 30):
         trend.add({'one': use})
     points = trend.all()['one']
     assert len(points) == POINTS and points[1][0] - points[0][0] == 60
+    assert len(Trend(lambda: now[0], str(tmp_path / 'trend.json')).all()['one']) > POINTS - 15
+    assert Trend(lambda: now[0] * 9, str(tmp_path / 'trend.json')).all()['one'] == []
 
 
 def test_an_app_turned_off_stays_off_after_a_restart_unless_it_starts_with_the_computer(hub, tmp_path):

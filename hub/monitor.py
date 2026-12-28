@@ -9,6 +9,7 @@ from hub.link import LinkProblem, Refused
 ACTION_LIMIT = 1100  # some apps take many minutes to finish what they are doing before they stop
 STARTUP_EVERY = 300
 SETTLE = 90          # after turning on, let Windows start its own things first
+LOCK_WITHIN = 900               # seconds after a restart in which an automatic sign-in is locked again
 TRIES, TRIES_WITHIN = 3, 3600
 TOLD_AGAIN = 1800     # seconds before the same app is worth another message
 BUSY_CPU, BUSY_GPU = 1, 3        # percent; below both an app counts as quiet
@@ -41,6 +42,7 @@ class Monitor:
         self._busy, self._results, self._settled, self._seen = {}, {}, {}, {}
         self._watched_at, self._starting_all = 0, False
         self._to_start, self._tries, self._report = None, {}, False
+        self._to_lock = False
         self._worked, self._freed, self._freeing = {}, {}, threading.Lock()
 
     # looking
@@ -55,7 +57,7 @@ class Monitor:
             except Exception:
                 log.exception('Checking %s failed', self.name)
             watched = time.time() - self._watched_at < 30
-            self._wake.wait(self._every if watched else self._idle)
+            self._wake.wait(self._every if watched or self._to_lock else self._idle)
             self._wake.clear()
 
     def watched(self):
@@ -192,7 +194,8 @@ class Monitor:
             self._to_start = {i for i in self.apps if self.choices.of(i)['autostart']} if fresh else set()
             if fresh:
                 self.history.add('good', f'The {self.name} was turned on')
-                self._report = True
+                self._report, self._to_lock = True, bool(machine.get('signs_in_itself'))
+        self._lock_screen(machine)
         if machine['time'] - machine['booted'] < SETTLE:
             return
         self._warn(data)
@@ -211,6 +214,21 @@ class Monitor:
                 self._to_start = self._to_start - {app_id}
             elif self._should_start(app_id, status, machine):
                 return  # one at a time; the next look takes the next one
+
+    def _lock_screen(self, machine):
+        """Windows signed in by itself after a restart, so that the apps can start. Nobody is there, so lock the screen."""
+        if not self._to_lock:
+            return
+        if machine['time'] - machine['booted'] > LOCK_WITHIN:
+            self._to_lock = False
+        elif machine['signed_in']:
+            try:
+                self.link.ask('lock_screen')
+            except (LinkProblem, Refused) as err:
+                log.warning('The screen of %s was not locked yet: %s', self.name, err)
+                return
+            self._to_lock = False
+            self.history.add('good', f'The {self.name} signed in by itself, and the hub locked its screen')
 
     def _tell_restart(self, data):
         waiting = [self.apps[i]['name'] for i, s in data['apps'].items() if i in self.apps and s['state'] in GONE and s.get('needs_desktop')

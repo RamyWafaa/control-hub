@@ -17,7 +17,7 @@ time { color: var(--soft); font-variant-numeric: tabular-nums; }
 .option { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 18px; border-top: 1px solid var(--line); }
 .option .about { overflow-wrap: anywhere; } .option b { font-weight: 600; }
 .text { padding: 18px 0 0; } .text ol { padding: 0 18px 16px 38px; display: grid; gap: 6px; max-width: 80ch; }
-details h3 { padding: 0 18px 8px; } summary { padding: 16px 18px; font-weight: 600; cursor: pointer; }
+details h3 { padding: 0 18px 8px; } summary { padding: 16px 18px; font-weight: 600; cursor: pointer; } summary small { display: block; margin: 2px 0 0 17px; color: var(--soft); font-size: 14px; font-weight: 400; }
 
 dialog { border: 0; padding: 24px; background: var(--panel); color: var(--ink); }
 dialog::backdrop { background: rgb(10 20 30 / .5); }
@@ -46,8 +46,7 @@ body.lost #page { opacity: .35; pointer-events: none; }
 .machine strong { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .machine .low { grid-column: 1 / -1; color: var(--bad); font-size: 14px; }
 @media (max-width: 860px) {
-  .app .uses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-  .app .uses span:not(.bar) { grid-template-columns: minmax(0, 1fr); } .uses .bar { min-width: 0; }
+  .roomy { grid-template-columns: minmax(0, 1fr); } .option.roomy .buttons { justify-content: flex-start; }
   .machines { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 14px; }
   .machine { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 14px; } .machine h2, .machine > .state { grid-column: 1 / -1; }
 }
@@ -58,7 +57,7 @@ body.lost #page { opacity: .35; pointer-events: none; }
 .option.good .state b { color: var(--good); } .option.bad .state b { color: var(--bad); }
 
 .sheet header.plain { grid-template-columns: minmax(0, 1fr) auto; } .sheet form { display: grid; gap: 8px; } .sheet form h3 { margin: 16px 0 2px; }
-input[type="text"], input[type="time"], select { font: inherit; font-size: 16px; color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 44px; }
+input[type="text"], input[type="time"], select { font: inherit; max-width: 100%; font-size: 16px; color: var(--ink); background: var(--ground); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 44px; }
 .tick { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; align-items: start; padding: 10px 0; cursor: pointer; }
 .tick input { width: 22px; height: 22px; min-height: 0; padding: 0; margin: 1px 0 0; accent-color: var(--blue); } .tick small { display: block; color: var(--soft); font-size: 13px; overflow-wrap: anywhere; }
 .days { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
@@ -72,3 +71,4 @@ input[type="text"], input[type="time"], select { font: inherit; font-size: 16px;
 .month .some { background: var(--warn); } .month .little { background: var(--rest); } .month .unknown { background: var(--line); }
 .welcome { padding: 22px; margin-bottom: 18px; display: grid; gap: 14px; max-width: 80ch; } .group > .panel + .panel { margin-top: 12px; }
 .option .buttons { flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+@media (min-width: 620px) and (max-width: 860px) { .machines { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

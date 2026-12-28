@@ -22,6 +22,17 @@ function gauges(m) {
     m.disks.map((d) => gauge(`Drive ${d.name}`, `${size(d.free)} free`, (1 - d.free / d.total) * 100)));
 }
 
+const PROGRAMS = {
+  svchost: 'Windows services', explorer: 'Windows desktop and folders', dwm: 'Windows screen', msmpeng: 'Windows antivirus', runtimebroker: 'Windows app helper',
+  conhost: 'Command windows', vmmemwsl: 'Linux inside Windows', vmmem: 'Virtual machines', 'memory compression': 'Windows, packed memory', 'secure system': 'Windows security',
+  msedgewebview2: 'Web parts of apps (Edge)', msedge: 'Edge', node: 'Node.js programs', python: 'Python programs', pythonw: 'Python programs, hidden', steamwebhelper: 'Steam pages', nvcontainer: 'NVIDIA helper',
+};
+/** chrome.exe is Chrome. The well-known Windows ones get words. */
+function program(name) {
+  const short = name.replace(/\.exe$/i, '');
+  return PROGRAMS[short.toLowerCase()] ?? short[0].toUpperCase() + short.slice(1);
+}
+
 function ranking(items, value, name) {
   const top = Math.max(...items.map((i) => value(i.use)), 1e-9);
   return el('ul', { class: 'panel ranking' }, items.map((i) => el('li', {}, el('span', {}, i.name), el('strong', {}, name(value(i.use))), bar(value(i.use) / top * 100, view.measure))));
@@ -35,7 +46,7 @@ export function drawUsage(house, programs, redraw) {
       if (!computer.reachable || !computer.machine) return nothing(computer);
       const most = (list) => list.filter((i) => value(i.use) > 0).sort((a, b) => value(b.use) - value(a.use)).slice(0, 12);
       const apps = most(house.apps.filter((a) => a.machine === computer.id && a.status?.use).map((a) => ({ name: a.name, use: a.status.use })));
-      const all = most((programs[computer.id] ?? []).map((p) => ({ name: p.count > 1 ? `${p.name} (${p.count})` : p.name, use: p })));
+      const all = most((programs[computer.id] ?? []).map((p) => ({ name: p.count > 1 ? `${program(p.name)} (${p.count})` : program(p.name), use: p })));
       const empty = el('p', { class: 'empty' }, 'Nothing is using it now.');
       return el('section', {}, heading(computer, `On for ${lasting(computer.time - computer.machine.booted)}, ${computer.process_count} programs running`),
         gauges(computer.machine), el('h3', {}, `${title}, by app`), apps.length ? ranking(apps, value, name) : empty,
@@ -58,8 +69,9 @@ export function drawActivity(house, history) {
 function choices(house, computer, after) {
   const apps = house.apps.filter((a) => a.machine === computer.id && a.can_start);
   const cell = (app, field, title) => flip(app[field], `${title}: ${app.name} on the ${computer.name}`, setting(app, field, after), !computer.reachable);
-  return el('section', {}, heading(computer, computer.reachable === false ? computer.error : ''),
-    el('div', { class: 'panel choices' }, el('div', { class: 'titles', 'aria-hidden': 'true' }, el('span', {}, 'App'), el('span', {}, 'Start with the hub'), el('span', {}, 'Keep it on')),
+  const count = (field) => apps.filter((a) => a[field]).length;
+  return el('details', { class: 'panel', 'data-keep': `choices ${computer.id}` }, el('summary', {}, computer.name, el('small', {}, computer.reachable === false ? computer.error : `${apps.length} apps, ${count('autostart')} start with the hub, ${count('keep_on')} kept on`)),
+    el('div', { class: 'choices' }, el('div', { class: 'titles', 'aria-hidden': 'true' }, el('span', {}, 'App'), el('span', {}, 'Start with the hub'), el('span', {}, 'Keep it on')),
       apps.map((a) => el('div', {}, el('span', {}, a.name, a.status?.starts_itself ? el('small', {}, 'Windows already starts it') : a.status?.needs_desktop ? el('small', {}, 'Starts once you are signed in') : null),
         cell(a, 'autostart', 'Start with the hub'), cell(a, 'keep_on', 'Keep it on')))));
 }
@@ -81,8 +93,8 @@ function phone(house) {
   const copy = (address) => async () => { try { await navigator.clipboard.writeText(address); toast('Address copied'); } catch { toast(address); } };
   return el('section', { class: 'group' }, el('h2', {}, 'On your phone'), el('div', { class: 'panel text' },
     el('ol', {}, el('li', {}, 'Turn on Tailscale on the phone. This is your private network: it works from anywhere, and nobody else can open the hub.'),
-      el('li', {}, 'Open one of these addresses in Safari. Each shows all your computers, so another one still works if one is off.'),
-      el('li', {}, 'Tap Share, then Add to Home Screen.')),
+      el('li', {}, 'Open one of these addresses in Safari, or in Chrome on Android. Each shows all your computers, so another one still works if one is off.'),
+      el('li', {}, 'Tap Share, then Add to Home Screen.'), el('li', {}, 'Open the hub from the Home Screen, go to Settings and turn on messages.')),
     house.computers.filter((c) => c.address).map((c) => el('div', { class: 'option' }, el('div', {}, el('b', {}, `Hub on the ${c.name}`), el('p', { class: 'about' }, c.address)), el('button', { onclick: copy(c.address) }, 'Copy')))));
 }
 

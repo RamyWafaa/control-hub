@@ -1,5 +1,5 @@
 /** Keeps a copy of the page itself, so the app on the phone opens even when the hub is away. Never keeps data. */
-const NAME = 'control-hub-4';
+const NAME = 'control-hub-5';
 const SHELL = ['/', '/style.css', '/sheet.css', '/app.js', '/kit.js', '/apps.js', '/pages.js', '/memory.js', '/detail.js', '/more.js', '/phone.js', '/icon-180.png'];
 
 self.addEventListener('install', (event) => event.waitUntil(caches.open(NAME).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));

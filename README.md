@@ -32,6 +32,8 @@ You need Windows 10 or 11 and [Python 3.10 or newer](https://www.python.org/down
 
 The hub starts when you sign in. To start it with the computer, before anybody signs in, double-click `launchers\Start before sign-in.cmd` once.
 
+Apps that need a desktop still wait for a sign-in. If you let Windows sign in by itself after a restart, the hub locks the screen within seconds and then starts them. Know what you choose: Windows then keeps your password on that computer.
+
 Only want to look? Run `Install.cmd try` in a command window. Nothing is installed in Windows, and closing the window ends it.
 
 `Remove.cmd` takes the hub out of the Windows startup again. Your apps stay as they are.

@@ -54,8 +54,11 @@ def leftovers(processes, now=None):
 
 
 def look(app_list):
-    left = leftovers(procs.list_processes())
-    return {'engines': {a['id']: waiting_jobs(a['free']['port']) for a in app_list if a.get('free')},
+    left, open_now = leftovers(procs.list_processes()), procs.listening_ports()
+
+    def jobs(port):  # knocking on a closed door takes Windows two seconds
+        return waiting_jobs(port) if port in open_now else None
+    return {'engines': {a['id']: jobs(a['free']['port']) for a in app_list if a.get('free')},
             'leftovers': {'count': len(left), 'memory': sum(p['memory'] for p in left)}}
 
 

@@ -2,11 +2,12 @@ import { drawSets, drawWelcome, forecast } from './more.js';
 import { ask, bar, call, choice, el, flip, lasting, percent, size, toast, when } from './kit.js';
 
 const LOOK = {
-  running: ['good', 'On'], on_schedule: ['good', 'On, runs on a timer'], not_answering: ['warn', 'On, but not answering'],
+  running: ['good', 'On'], on_schedule: ['good', 'On a timer'], not_answering: ['warn', 'On, but not answering'],
   problem: ['bad', 'Has a problem'], off: ['rest', 'Off'], switched_off: ['rest', 'Switched off'],
 };
 const DOING = { start: 'Starting', stop: 'Stopping', restart: 'Restarting' };
-const COLOURS = ['blue', 'violet', 'teal', 'slate'];
+const COLOURS = ['blue', 'teal', 'violet', 'slate'];
+let groups = []; // in the order of the page, so that groups next to each other differ in colour
 const view = { computer: 'all', order: 'group', search: '' };
 
 export const isOn = (app) => ['running', 'not_answering', 'on_schedule', 'problem'].includes(app.status?.state);
@@ -36,8 +37,8 @@ export function condition(house, app) {
   const [kind, word] = LOOK[state];
   if (app.missing) return ['bad', word, 'should be on'];
   if (state === 'running' && since) return [kind, word, `for ${lasting(computer.time - since)}${held ? ', will not come back by itself' : ''}`];
-  if (ran) return [kind, word, detail || `last ran ${when(new Date(ran).getTime() / 1000)}`];
-  return [kind, word, detail || (state === 'off' && !app.auto ? 'only when you need it' : '')];
+  if (ran) return [kind, word, detail || `ran ${when(new Date(ran).getTime() / 1000)}`];
+  return [kind, word, detail || (state === 'off' && !app.auto ? 'not in use' : '')];
 }
 
 /** The link that works from where the page is open now. */
@@ -47,7 +48,7 @@ export function linkOf(house, app) {
   return local && !atComputer ? app.away : app.url;
 }
 
-export const icon = (app) => el('span', { class: `icon ${COLOURS[[...app.group].reduce((sum, c) => sum + c.charCodeAt(0), 0) % COLOURS.length]}`, 'aria-hidden': 'true' },
+export const icon = (app) => el('span', { class: `icon ${COLOURS[Math.max(0, groups.indexOf(app.group)) % COLOURS.length]}`, 'aria-hidden': 'true' },
   app.name.replace(/[^\w ]/g, '').split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase());
 
 function uses(house, app) {
@@ -56,7 +57,7 @@ function uses(house, app) {
   if (!use || !machine || !use.memory) return null;
   const card = Math.max(...machine.cards.map((c) => c.total * 1048576), 0);
   return el('div', { class: 'uses' },
-    el('span', {}, bar(use.cpu, 'cpu'), el('i', {}, 'Processor'), percent(use.cpu)),
+    el('span', { class: use.cpu < 0.5 ? 'quiet' : undefined }, bar(use.cpu, 'cpu'), el('i', {}, 'Processor'), percent(use.cpu)),
     el('span', {}, bar(use.memory / machine.memory_total * 100, 'memory'), el('i', {}, 'Memory'), size(use.memory)),
     use.gpu_memory > 5e7 || use.gpu >= 1 ? el('span', {}, bar(Math.max(use.gpu, card ? use.gpu_memory / card * 100 : 0), 'gpu'), el('i', {}, 'Graphics'), use.gpu >= 1 ? percent(use.gpu) : size(use.gpu_memory)) : null);
 }
@@ -108,14 +109,19 @@ function health(computer) {
     computer.paused ? el('p', { class: 'about' }, `The hub is paused here until ${when(computer.paused)}`) : null);
 }
 
-function sorted(apps) {
+function sorted(all) {
+  const [first, apps] = [all.filter(needsYou), all.filter((a) => !needsYou(a))];
+  return [...(first.length ? [['Needs you', first]] : []), ...inOrder(apps)];
+}
+
+function inOrder(apps) {
   const by = { memory: (a) => a.status?.use?.memory ?? 0, cpu: (a) => a.status?.use?.cpu ?? 0 }[view.order];
   return by ? [['', [...apps].sort((a, b) => by(b) - by(a))]] : [...new Set(apps.map((a) => a.group))].map((g) => [g, apps.filter((a) => a.group === g)]);
 }
 
 export function headline(house) {
   const away = house.computers.filter((c) => c.reachable === false);
-  const attention = house.apps.filter((a) => a.missing || ['not_answering', 'problem'].includes(a.status?.state)).filter((a) => !a.busy);
+  const attention = house.apps.filter(needsYou);
   const unknown = house.computers.filter((c) => c.reachable === null);
   if (!house.apps.length && !away.length && !unknown.length) return ['Welcome', 'The hub is running. Now it needs to know your apps.', attention];
   if (unknown.length) return [`Checking the ${unknown.map((c) => c.name).join(' and the ')}`, 'This takes a few seconds.', attention];
@@ -127,7 +133,10 @@ export function headline(house) {
   return ['All good', `${on} of ${house.apps.length} apps are on. The rest are off because you do not need them now.`, attention];
 }
 
+const needsYou = (app) => !app.busy && (app.missing || ['not_answering', 'problem'].includes(app.status?.state));
+
 export function drawApps(house, open, after, redraw) {
+  groups = [...new Set(house.apps.map((a) => a.group))];
   const pick = (key) => (value) => { view[key] = value; redraw(); };
   const words = view.search.trim().toLowerCase();
   const shown = house.apps.filter((a) => (view.computer === 'all' || a.machine === view.computer) && (!words || `${a.name} ${a.about}`.toLowerCase().includes(words)));
@@ -140,13 +149,14 @@ export function drawApps(house, open, after, redraw) {
   if (!house.apps.length) return [drawWelcome(house, after), el('div', { class: 'machines' }, house.computers.map(health))];
   return [
     el('div', { class: 'machines' }, house.computers.map(health)),
-    drawSets(house, after),
+    house.sets.length ? drawSets(house, after) : null,
     el('div', { class: 'tools' },
       house.computers.length < 2 ? null : choice('Computer', [['all', house.computers.length > 2 ? 'All' : 'Both'], ...house.computers.map((c) => [c.id, c.name])], view.computer, pick('computer')),
-      choice('Order', [['group', 'By kind'], ['memory', 'Most memory'], ['cpu', 'Busiest']], view.order, pick('order')),
+      el('select', { 'aria-label': 'Order', onchange: (e) => pick('order')(e.target.value) }, [['group', 'By kind'], ['memory', 'Most memory first'], ['cpu', 'Busiest first']].map(([v, t]) => el('option', { value: v, selected: v === view.order }, t))),
       el('input', { type: 'search', placeholder: 'Find an app', 'aria-label': 'Find an app', value: view.search, oninput: (e) => pick('search')(e.target.value) }),
       missing.length ? el('button', { class: 'strong', disabled: house.computers.some((c) => c.starting_all), onclick: startAll }, 'Turn on what should be on') : null),
     shown.length ? null : el('p', { class: 'empty' }, `No app matches "${view.search}".`),
     sorted(shown).map(([title, list]) => el('section', { class: 'group' }, title ? el('h2', {}, title) : null, el('ul', { class: 'panel apps' }, list.map((a) => row(house, a, open, after))))),
+    house.sets.length ? null : el('div', { class: 'group' }, drawSets(house, after)),
   ];
 }

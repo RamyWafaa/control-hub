@@ -71,10 +71,12 @@ def test_the_desktop_side_only_does_what_the_list_says(monkeypatch, tmp_path):
     monkeypatch.setattr(desktop, 'close_app', lambda a: done.append(('close', a['id'])))
     desktop.main('open:a')
     desktop.main('close:b')
+    monkeypatch.setattr(desktop, 'lock_screen', lambda: done.append(('lock',)))
+    desktop.main('lock:')
     for request in ('close:a', 'open:b', 'open:zzz', '', 'delete:a'):
         with pytest.raises(SystemExit):
             desktop.main(request)
-    assert done == [('open', 'a'), ('close', 'b')]
+    assert done == [('open', 'a'), ('close', 'b'), ('lock',)]
 
 
 def test_secret_command_lines_are_asked_once_but_new_programs_again(monkeypatch):

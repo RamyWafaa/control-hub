@@ -8,7 +8,8 @@ from types import SimpleNamespace
 import pytest
 from pywebpush import WebPushException
 
-from agent import apps, discover, logs, procs
+from agent import apps, discover, logs, procs, tidy
+from agent import machine as computer
 from agent.apps import ActionProblem
 from hub import alerts
 from hub.days import Days
@@ -542,3 +543,16 @@ def test_the_other_hub_passes_everything_on(house, tmp_path):
     finally:
         server.shutdown()
         server.server_close()
+
+
+@pytest.mark.parametrize('said, heat', [('30', 30), ('30.32', 30), ('[N/A]', None), ('', None), ('inf', None)])
+def test_the_heat_of_the_graphics_card(monkeypatch, said, heat):
+    monkeypatch.setattr(computer.shutil, 'which', lambda name: name)
+    monkeypatch.setattr(computer.subprocess, 'run', lambda *a, **k: SimpleNamespace(stdout=f'Card, 5, 100, 200, {said}\n'))
+    assert computer.cards() == [{'name': 'Card', 'busy': 5, 'used': 100, 'total': 200, 'heat': heat}]
+
+
+def test_the_memory_page_does_not_knock_on_closed_doors(monkeypatch):
+    monkeypatch.setattr(tidy.procs, 'listening_ports', lambda: {})
+    monkeypatch.setattr(tidy, 'waiting_jobs', lambda port: pytest.fail('asked an engine that is off'))
+    assert tidy.look([{'id': 'c', 'free': {'port': 8188}}])['engines'] == {'c': None}

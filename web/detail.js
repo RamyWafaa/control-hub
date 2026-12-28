@@ -1,4 +1,4 @@
-import { $, call, el, flip, percent, size, toast, when } from './kit.js';
+import { $, call, el, flip, openSheet, percent, size, toast, when } from './kit.js';
 import { drawDays, drawPlans, openLogs, removeApp } from './more.js';
 import { computerOf, condition, icon, isOn, linkOf, press } from './apps.js';
 
@@ -59,10 +59,9 @@ export function drawDetail(house, after) {
       measure('Memory', size(use.memory), (p) => p[2], 1e8, 'memory', size),
       use.gpu_memory > 5e7 || use.gpu >= 1 ? measure('Graphics memory', size(use.gpu_memory), (p) => p[4], 1e8, 'gpu', size) : null) : null,
     drawDays(extra.days, app),
-    el('section', {}, el('h3', {}, 'Settings'), option('tell', 'Tell me when it stops', 'A message to your phone. Turn on messages in Settings first.')),
-    app.can_start ? el('section', {},
-      option('autostart', 'Start with the hub', app.status?.starts_itself ? 'Windows already starts this one. The hub then only checks that it worked.' : 'The hub turns it on after the computer starts.'),
-      option('keep_on', 'Keep it on', 'If it stops by itself, the hub turns it on again.')) : null,
+    el('section', {}, el('h3', {}, 'Settings'), option('tell', 'Tell me when it stops', 'A message to your phone. Turn on messages in Settings first.'),
+      app.can_start ? [option('autostart', 'Start with the hub', app.status?.starts_itself ? 'Windows already starts this one. The hub then only checks that it worked.' : 'The hub turns it on after the computer starts.'),
+      option('keep_on', 'Keep it on', 'If it stops by itself, the hub turns it on again.')] : null),
     app.can_start || app.can_stop ? drawPlans(app, computer, after) : null,
     extra.events.length ? el('section', {}, el('h3', {}, 'Lately'), el('ul', { class: 'events' }, extra.events.map((e) => el('li', {}, el('time', {}, when(e.time)), e.text)))) : null,
     app.added ? el('div', { class: 'buttons' }, el('button', { disabled: !computer.reachable, onclick: () => removeApp(app, after) }, 'Remove from the hub')) : null,
@@ -72,7 +71,7 @@ export function drawDetail(house, after) {
 export async function openDetail(house, id, after) {
   shown = id;
   extra = NOTHING;
-  $('sheet').showModal();
+  openSheet($('sheet'));
   drawDetail(house, after);
   await loadDetail(house, after);
 }
